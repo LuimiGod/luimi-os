@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luimi OS — Luis Amézquita · growth, product & code</title>
+<meta name="description" content="Portfolio of Luis (Luimi) Amézquita: co-founder of Muuvin, growth marketer who ships code. Campaigns, shipped PRs and metrics.">
+<meta property="og:title" content="Luimi OS — growth marketer who ships code">
+<meta property="og:description" content="0 → 44K users in under 6 months. 49 merged PRs. Campaigns, code and numbers.">
+<meta property="og:image" content="assets/muu-3d.jpg">
+<link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEEFE9; --surface:#FDFDF8; --chrome:#E5E7E0; --border:#BFC1B7; --border-soft:#D0D1C9;
+  --text:#151515; --muted:#65675E; --orange:#F54E00; --orange-dark:#B17816; --yellow:#F7A501;
+  --blue:#1D4AFF; --red:#F35454; --green:#2F9E44; --purple:#B62AD9; --teal:#29DBBB; --muu:#4A6DB5;
+  --shadow:0 10px 30px -12px rgba(21,21,21,.25), 0 2px 0 rgba(21,21,21,.06);
+  --mono:'IBM Plex Mono',ui-monospace,monospace; --sans:'IBM Plex Sans',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--sans);color:var(--text);background:var(--bg);overflow:hidden;font-size:15px;line-height:1.5;
+  background-image:radial-gradient(rgba(21,21,21,.07) 1px,transparent 1px);background-size:22px 22px}
+a{color:var(--blue)}
+::selection{background:var(--yellow)}
+
+/* ---------- menubar ---------- */
+.menubar{position:fixed;top:0;left:0;right:0;height:40px;display:flex;align-items:center;gap:4px;padding:0 10px;
+  background:var(--surface);border-bottom:1px solid var(--border);z-index:9999;font-size:14px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;margin-right:10px;cursor:pointer;letter-spacing:-.02em}
+.brand img{width:26px;height:26px;object-fit:contain}
+.mbtn{background:none;border:0;font:inherit;padding:5px 9px;border-radius:5px;cursor:pointer;color:var(--text);font-weight:500}
+.mbtn:hover{background:var(--chrome)}
+.menu{position:relative}
+.dropdown{display:none;position:absolute;top:34px;left:0;min-width:220px;background:var(--surface);border:1px solid var(--border);
+  border-radius:6px;box-shadow:var(--shadow);padding:5px}
+.menu.open .dropdown{display:block}
+.dropdown button{display:flex;width:100%;gap:10px;align-items:center;text-align:left;background:none;border:0;font:inherit;padding:7px 10px;border-radius:4px;cursor:pointer}
+.dropdown button:hover{background:var(--chrome)}
+.dropdown small{color:var(--muted);margin-left:auto;font-family:var(--mono);font-size:11px}
+.spacer{flex:1}
+.status{font-family:var(--mono);font-size:12px;color:var(--muted);display:flex;gap:14px;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;margin-right:6px;box-shadow:0 0 0 3px rgba(47,158,68,.18)}
+
+/* 3D PostHog-style button */
+.btn3d{--c:var(--orange);--d:#B33C00;position:relative;display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:700;font-size:14px;
+  color:#fff;background:var(--c);border:1.5px solid var(--d);border-radius:7px;padding:6px 14px;cursor:pointer;text-decoration:none;
+  box-shadow:0 3px 0 var(--d);transform:translateY(-1px);transition:transform .08s, box-shadow .08s}
+.btn3d:hover{transform:translateY(-2px);box-shadow:0 4px 0 var(--d)}
+.btn3d:active{transform:translateY(1px);box-shadow:0 1px 0 var(--d)}
+.btn3d.ghost{--c:var(--surface);--d:var(--border);color:var(--text)}
+.btn3d.yellow{--c:var(--yellow);--d:#B17816;color:var(--text)}
+.btn3d.blue{--c:var(--blue);--d:#0F2A99}
+
+/* ---------- desktop icons ---------- */
+.desktop{position:fixed;inset:40px 0 44px 0}
+.icons{position:absolute;top:18px;left:14px;display:grid;grid-template-rows:repeat(5,auto);grid-auto-flow:column;gap:6px 8px}
+.icon{width:96px;padding:8px 4px;border-radius:6px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;
+  background:none;border:1px solid transparent;font:inherit;color:var(--text);user-select:none}
+.icon:hover{background:rgba(255,255,255,.55);border-color:var(--border-soft)}
+.icon:focus-visible,.icon.sel{background:rgba(29,74,255,.10);border-color:rgba(29,74,255,.35);outline:none}
+.icon svg,.icon img{width:46px;height:46px;filter:drop-shadow(0 2px 0 rgba(21,21,21,.12))}
+.icon span{font-size:12.5px;font-weight:500;text-align:center;line-height:1.25;word-break:break-word}
+
+/* ---------- windows ---------- */
+.win{position:absolute;display:none;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:8px;
+  box-shadow:var(--shadow);min-width:320px;max-width:calc(100vw - 20px);max-height:calc(100vh - 100px);overflow:hidden}
+.win.open{display:flex;animation:pop .16s ease-out}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+.win.max{left:8px!important;top:8px!important;width:calc(100vw - 16px)!important;height:calc(100vh - 100px)!important}
+.titlebar{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;background:var(--chrome);border-bottom:1px solid var(--border);cursor:grab;user-select:none;flex-shrink:0}
+.titlebar:active{cursor:grabbing}
+.titlebar .t{font-weight:600;font-size:13.5px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.titlebar .t em{font-style:normal;color:var(--muted);font-weight:500;font-family:var(--mono);font-size:12px;margin-left:6px}
+.wb{width:26px;height:24px;border-radius:5px;border:1px solid transparent;background:none;cursor:pointer;display:grid;place-items:center;color:var(--muted)}
+.wb:hover{background:var(--surface);border-color:var(--border)}
+.wb.x:hover{background:var(--red);color:#fff;border-color:var(--red)}
+.wb svg{width:12px;height:12px}
+.content{overflow:auto;padding:22px 26px;flex:1}
+.win:not(.focused) .titlebar{background:#EEEFE9}
+.win:not(.focused) .titlebar .t{color:var(--muted)}
+
+/* ---------- typography inside windows ---------- */
+h1{font-size:34px;line-height:1.08;letter-spacing:-.035em;margin:0 0 10px;font-weight:800}
+h2{font-size:21px;letter-spacing:-.02em;margin:26px 0 10px;font-weight:800}
+h3{font-size:15px;margin:0 0 4px;font-weight:700}
+p{margin:0 0 12px}
+.lead{font-size:17px;color:#2b2c27}
+.muted{color:var(--muted)}
+.mono{font-family:var(--mono)}
+.hl{background:linear-gradient(transparent 55%,rgba(247,165,1,.55) 55%);padding:0 2px}
+.tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;padding:2px 7px;border-radius:4px;border:1px solid;white-space:nowrap}
+.t-growth{color:#B33C00;border-color:#F5B08A;background:#FFF1E8}
+.t-tracking{color:#0F2A99;border-color:#A9B9FF;background:#EEF2FF}
+.t-ingestion{color:#6B21A8;border-color:#D8B4FE;background:#FAF5FF}
+.t-frontend{color:#0E7C66;border-color:#99E6D5;background:#EBFBF7}
+.t-ai{color:#9D174D;border-color:#F9A8D4;background:#FDF2F8}
+.t-data{color:#7C5A00;border-color:#F3D27A;background:#FFF9E6}
+.t-product{color:#1F2937;border-color:#BFC1B7;background:#F3F4EE}
+.t-ops{color:#475569;border-color:#CBD5E1;background:#F1F5F9}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:18px 0}
+.stat{border:1px solid var(--border-soft);border-radius:7px;padding:12px 14px;background:#fff}
+.stat b{display:block;font-size:24px;letter-spacing:-.03em;line-height:1.1}
+.stat span{font-size:12.5px;color:var(--muted)}
+.links{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.links button{all:unset;cursor:pointer;color:var(--blue);font-weight:600}
+.links button:hover{text-decoration:underline}
+.links li span{color:var(--muted)}
+hr{border:0;border-top:1px dashed var(--border);margin:20px 0}
+
+/* readme hero */
+.hero{display:flex;gap:20px;align-items:flex-start}
+.hero img{width:120px;flex-shrink:0;transform:rotate(-4deg)}
+.kicker{font-family:var(--mono);font-size:12px;color:var(--orange);font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px}
+
+/* campaign grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.card{border:1px solid var(--border-soft);border-radius:8px;background:#fff;overflow:hidden;cursor:pointer;text-align:left;font:inherit;padding:0;color:inherit;
+  transition:transform .12s, box-shadow .12s}
+.card:hover{transform:translateY(-3px);box-shadow:0 6px 0 var(--border-soft)}
+.card .thumb{aspect-ratio:4/3;background:#ddd center/cover no-repeat;border-bottom:1px solid var(--border-soft);position:relative}
+.card .thumb .chip{position:absolute;left:8px;bottom:8px;background:var(--text);color:#fff;font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 7px;border-radius:4px}
+.card .body{padding:10px 12px 12px}
+.card .body p{font-size:13px;color:var(--muted);margin:0}
+.offline-thumb{display:grid;place-items:center;background:repeating-linear-gradient(45deg,#FFF1E8,#FFF1E8 12px,#FFE6D5 12px,#FFE6D5 24px)!important;font-size:46px}
+.script-thumb{display:grid;place-items:center;background:var(--yellow)!important;font-weight:800;font-size:22px;letter-spacing:-.03em;padding:14px;text-align:center;line-height:1.05}
+
+/* viewer */
+.viewer-media{display:flex;gap:16px;flex-wrap:wrap;margin:6px 0 16px}
+.viewer-media img{max-height:380px;max-width:100%;border-radius:8px;border:1px solid var(--border-soft)}
+.gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0 16px}
+.gallery figure{margin:0}
+.gallery img{width:100%;border-radius:6px;border:1px solid var(--border-soft);display:block}
+.gallery figcaption{font-size:12px;color:var(--muted);margin-top:4px;font-family:var(--mono)}
+.quote{border-left:4px solid var(--yellow);background:#FFF9E6;padding:10px 14px;border-radius:0 6px 6px 0;margin:10px 0}
+.quote .es{font-weight:700}
+.quote .en{color:var(--muted);font-size:13.5px}
+.beats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}
+.beat{border:1px solid var(--border-soft);border-radius:7px;padding:10px 12px;background:#fff}
+.beat .k{font-family:var(--mono);font-size:11px;color:var(--orange);font-weight:600;text-transform:uppercase}
+.beat p{font-size:13.5px;margin:4px 0 0}
+
+/* insights dashboard */
+.dash{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.tile{border:1px solid var(--border-soft);border-radius:8px;background:#fff;padding:14px 16px;grid-column:span 2;position:relative}
+.tile.w3{grid-column:span 3}.tile.w4{grid-column:span 4}.tile.w6{grid-column:span 6}
+.tile .lbl{font-size:12.5px;font-weight:600;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.tile .lbl i{font-style:normal;font-family:var(--mono);font-size:10.5px;background:var(--chrome);padding:1px 6px;border-radius:3px}
+.tile .big{font-size:34px;font-weight:800;letter-spacing:-.04em;line-height:1.1;margin-top:6px}
+.tile .sub{font-size:12.5px;color:var(--muted)}
+.bars{display:grid;gap:9px;margin-top:12px}
+.bar{display:grid;grid-template-columns:150px 1fr 60px;gap:10px;align-items:center;font-size:13px}
+.bar .track{height:22px;background:var(--chrome);border-radius:4px;overflow:hidden}
+.bar .fill{height:100%;border-radius:4px;width:0;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.bar b{font-family:var(--mono);font-size:12.5px;text-align:right}
+.funnel{display:flex;gap:6px;align-items:flex-end;height:120px;margin-top:12px}
+.funnel div{flex:1;background:var(--blue);border-radius:4px 4px 0 0;position:relative;opacity:.9}
+.funnel div span{position:absolute;top:-18px;left:0;right:0;text-align:center;font-family:var(--mono);font-size:11px;color:var(--muted)}
+
+/* PR log */
+.prhead{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+.filters button{font:inherit;font-family:var(--mono);font-size:12px;border:1px solid var(--border);background:#fff;border-radius:20px;padding:3px 11px;cursor:pointer}
+.filters button.on{background:var(--text);color:#fff;border-color:var(--text)}
+.prs{list-style:none;margin:0;padding:0;border:1px solid var(--border-soft);border-radius:8px;background:#fff;overflow:hidden}
+.prs li{display:grid;grid-template-columns:58px 1fr auto auto;gap:12px;align-items:center;padding:9px 14px;border-top:1px solid #EEEFE9;font-size:13.5px}
+.prs li:first-child{border-top:0}
+.prs li:hover{background:#FAFAF5}
+.prs .n{font-family:var(--mono);color:var(--muted);font-size:12.5px}
+.prs .loc{font-family:var(--mono);font-size:11.5px;white-space:nowrap}
+.prs .loc .a{color:var(--green)}.prs .loc .d{color:var(--red)}
+.merged{width:16px;height:16px;color:#8250DF}
+
+/* terminal / yaml */
+.term{background:#1E1F1A;color:#E8E8E0;font-family:var(--mono);font-size:13px;border-radius:0;margin:-22px -26px;padding:20px 24px;min-height:100%;line-height:1.7}
+.term .c{color:#8A8C80}.term .k{color:#F7A501}.term .s{color:#7DD3A8}.term .v{color:#93B4FF}.term .o{color:#FF8A5B}
+
+/* spreadsheet */
+.sheet{border-collapse:collapse;width:100%;font-size:13px;background:#fff}
+.sheet th,.sheet td{border:1px solid #D0D1C9;padding:6px 10px;text-align:left}
+.sheet thead th{background:#E5E7E0;font-family:var(--mono);font-size:11.5px;color:var(--muted);font-weight:600}
+.sheet td.rn{background:#E5E7E0;font-family:var(--mono);font-size:11.5px;color:var(--muted);width:34px;text-align:center}
+.sheet td.up{color:var(--green);font-weight:700}
+.formula{display:flex;gap:8px;align-items:center;border:1px solid var(--border-soft);background:#fff;padding:5px 10px;font-family:var(--mono);font-size:12.5px;margin-bottom:10px;border-radius:4px}
+.formula b{color:var(--muted)}
+
+/* txt */
+.txt{font-family:var(--mono);font-size:13.5px;line-height:1.75;white-space:pre-wrap}
+
+/* trash */
+.files{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.file{border:1px dashed var(--border);border-radius:7px;padding:12px;text-align:center;background:#fff}
+.file .ic{font-size:30px;filter:grayscale(.3)}
+.file b{display:block;font-family:var(--mono);font-size:12px;word-break:break-all;margin:6px 0 4px;text-decoration:line-through;text-decoration-color:var(--red)}
+.file span{font-size:12px;color:var(--muted)}
+
+/* taskbar */
+.taskbar{position:fixed;left:0;right:0;bottom:0;height:44px;background:var(--surface);border-top:1px solid var(--border);display:flex;align-items:center;gap:6px;padding:0 10px;z-index:9998}
+.taskbar .chips{display:flex;gap:6px;overflow-x:auto;flex:1}
+.chipbtn{font:inherit;font-size:12.5px;font-weight:500;border:1px solid var(--border);background:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+.chipbtn.active{background:var(--chrome);border-color:var(--text)}
+.taskbar .hint{font-family:var(--mono);font-size:11.5px;color:var(--muted);white-space:nowrap}
+
+/* Muu assistant */
+.muu{position:fixed;right:18px;bottom:56px;z-index:9997;display:flex;align-items:flex-end;gap:8px;pointer-events:none}
+.muu img{width:92px;cursor:pointer;pointer-events:auto;transition:transform .2s;transform-origin:bottom center}
+.muu img:hover{transform:rotate(-6deg) scale(1.05)}
+.bubble{pointer-events:auto;max-width:240px;background:var(--surface);border:1px solid var(--border);border-radius:10px 10px 2px 10px;padding:10px 12px;font-size:13px;box-shadow:var(--shadow);margin-bottom:60px}
+.bubble b{display:block;font-size:12px;color:var(--orange);font-family:var(--mono)}
+.bubble.hide{display:none}
+
+@media (max-width:820px){
+  body{overflow:auto}
+  .menubar .status,.menubar .menu:not(.keep){display:none}
+  .desktop{position:static;padding:50px 10px 70px}
+  .icons{position:static;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:none;grid-auto-flow:row}
+  .icon{width:auto}
+  .win{position:relative!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important;max-height:none;margin:12px 0}
+  .titlebar{cursor:default}
+  .dash{grid-template-columns:1fr}.tile,.tile.w3,.tile.w4,.tile.w6{grid-column:span 1}
+  .bar{grid-template-columns:110px 1fr 50px}
+  .prs li{grid-template-columns:48px 1fr;}.prs li .loc,.prs li .tag{grid-column:2}
+  .muu{display:none}
+  .hero{flex-direction:column}
+  .gallery{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= MENUBAR ================= -->
+<header class="menubar">
+  <div class="brand" data-open="readme"><img src="assets/vaquita.png" alt="Muu, the Muuvin mascot">Luimi OS</div>
+  <div class="menu keep"><button class="mbtn" data-menu>Work ▾</button>
+    <div class="dropdown">
+      <button data-open="campaigns">📣 Campaigns <small>growth</small></button>
+      <button data-open="prs">🔀 Shipped PRs <small>code</small></button>
+      <button data-open="insights">📈 Insights <small>numbers</small></button>
+      <button data-open="bees">🍺 AB InBev / BEES <small>enterprise</small></button>
+    </div>
+  </div>
+  <div class="menu"><button class="mbtn" data-open="stack">Stack</button></div>
+  <div class="menu"><button class="mbtn" data-open="why">Why PostHog</button></div>
+  <div class="spacer"></div>
+  <div class="status"><span><span class="dot"></span>Open to work</span><span>Santo Domingo · <span id="clock">--:--</span> GMT-4</span></div>
+  <a class="btn3d" href="mailto:luimiamezquita@gmail.com?subject=Hey%20Luimi%20%E2%80%94%20from%20PostHog" style="margin-left:12px">Hire me</a>
+</header>
+
+<!-- ================= DESKTOP ================= -->
+<main class="desktop" id="desktop">
+  <nav class="icons" aria-label="Desktop">
+    <button class="icon" data-open="readme">
+      <svg viewBox="0 0 48 48"><path d="M10 4h20l10 10v30H10z" fill="#fff" stroke="#151515" stroke-width="2"/><path d="M30 4v10h10" fill="#E5E7E0" stroke="#151515" stroke-width="2"/><rect x="15" y="20" width="18" height="3" fill="#F54E00"/><rect x="15" y="27" width="20" height="2.5" fill="#BFC1B7"/><rect x="15" y="32" width="14" height="2.5" fill="#BFC1B7"/><rect x="15" y="37" width="17" height="2.5" fill="#BFC1B7"/></svg>
+      <span>README.md</span></button>
+    <button class="icon" data-open="campaigns">
+      <svg viewBox="0 0 48 48"><path d="M4 12h15l4 5h21v25H4z" fill="#F7A501" stroke="#151515" stroke-width="2"/><path d="M4 20h40v22H4z" fill="#FFC94D" stroke="#151515" stroke-width="2"/><path d="M18 27l9-4v14l-9-4h-3v-6z" fill="#fff" stroke="#151515" stroke-width="1.8"/></svg>
+      <span>campaigns/</span></button>
+    <button class="icon" data-open="prs">
+      <svg viewBox="0 0 48 48"><rect x="4" y="6" width="40" height="36" rx="4" fill="#1E1F1A" stroke="#151515" stroke-width="2"/><circle cx="16" cy="16" r="3.5" fill="none" stroke="#7DD3A8" stroke-width="2.4"/><circle cx="16" cy="32" r="3.5" fill="none" stroke="#7DD3A8" stroke-width="2.4"/><circle cx="32" cy="32" r="3.5" fill="none" stroke="#B48CFF" stroke-width="2.4"/><path d="M16 20v8M32 28v-6a5 5 0 0 0-5-5h-6" fill="none" stroke="#B48CFF" stroke-width="2.4"/></svg>
+      <span>shipped.log</span></button>
+    <button class="icon" data-open="insights">
+      <svg viewBox="0 0 48 48"><rect x="4" y="6" width="40" height="36" rx="4" fill="#fff" stroke="#151515" stroke-width="2"/><rect x="11" y="26" width="6" height="10" fill="#1D4AFF"/><rect x="21" y="18" width="6" height="18" fill="#F54E00"/><rect x="31" y="12" width="6" height="24" fill="#2F9E44"/></svg>
+      <span>insights.dash</span></button>
+    <button class="icon" data-open="bees">
+      <svg viewBox="0 0 48 48"><rect x="6" y="6" width="36" height="36" rx="3" fill="#fff" stroke="#151515" stroke-width="2"/><path d="M6 15h36M6 24h36M6 33h36M17 6v36M29 6v36" stroke="#2F9E44" stroke-width="1.6"/><rect x="6" y="6" width="36" height="9" fill="#2F9E44" opacity=".85"/></svg>
+      <span>bees.xlsx</span></button>
+    <button class="icon" data-open="stack">
+      <svg viewBox="0 0 48 48"><path d="M24 6l18 9-18 9-18-9z" fill="#29DBBB" stroke="#151515" stroke-width="2"/><path d="M6 24l18 9 18-9" fill="none" stroke="#151515" stroke-width="2"/><path d="M6 33l18 9 18-9" fill="none" stroke="#151515" stroke-width="2"/></svg>
+      <span>stack.yml</span></button>
+    <button class="icon" data-open="why">
+      <svg viewBox="0 0 48 48"><path d="M10 4h20l10 10v30H10z" fill="#fff" stroke="#151515" stroke-width="2"/><path d="M30 4v10h10" fill="#E5E7E0" stroke="#151515" stroke-width="2"/><path d="M24 36s-9-5.5-9-11.5a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6-9 11.5-9 11.5z" fill="#F35454" stroke="#151515" stroke-width="1.6"/></svg>
+      <span>why-posthog.txt</span></button>
+    <button class="icon" data-href="https://muuvin.site">
+      <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="#4A6DB5" stroke="#151515" stroke-width="2"/><path d="M6 24h36M24 6c-6 6-6 30 0 36M24 6c6 6 6 30 0 36" fill="none" stroke="#fff" stroke-width="1.8"/></svg>
+      <span>muuvin.site ↗</span></button>
+    <button class="icon" data-href="https://www.linkedin.com/in/luimiamezquita/">
+      <svg viewBox="0 0 48 48"><rect x="6" y="6" width="36" height="36" rx="6" fill="#0A66C2" stroke="#151515" stroke-width="2"/><rect x="13" y="20" width="5" height="15" fill="#fff"/><circle cx="15.5" cy="14.5" r="3" fill="#fff"/><path d="M22 20h5v2.5c1-2 3-3 5.5-3 4 0 5.5 2.6 5.5 7V35h-5v-7.5c0-2-.6-3.4-2.6-3.4s-3.4 1.4-3.4 3.6V35h-5z" fill="#fff"/></svg>
+      <span>linkedin ↗</span></button>
+    <button class="icon" data-open="trash">
+      <svg viewBox="0 0 48 48"><path d="M12 14h24l-2.5 28h-19z" fill="#E5E7E0" stroke="#151515" stroke-width="2"/><rect x="9" y="9" width="30" height="5" rx="1.5" fill="#fff" stroke="#151515" stroke-width="2"/><path d="M19 20v17M24 20v17M29 20v17" stroke="#65675E" stroke-width="1.8"/><rect x="20" y="4" width="8" height="5" fill="#fff" stroke="#151515" stroke-width="2"/></svg>
+      <span>Trash</span></button>
+  </nav>
+
+  <!-- ===== README ===== -->
+  <section class="win" id="readme" data-title="README.md" data-x="140" data-y="22" data-w="620">
+    <div class="content">
+      <div class="hero">
+        <img src="assets/vaquita.png" alt="Muu waving">
+        <div>
+          <div class="kicker">Luis Miguel Amézquita · “Luimi”</div>
+          <h1>Growth marketer <span class="hl">who ships code.</span></h1>
+          <p class="lead">I co-founded <b>Muuvin</b>, an AI real-estate marketplace in the Dominican Republic, and took it from <b>0 → 44,000 users in under six months</b>. I ran the ads, wrote the hooks, and merged <b>49 PRs</b> of ingestion, front-end and tracking code myself.</p>
+        </div>
+      </div>
+      <p>Day job: Key Account Manager at <b>BEES (AB InBev)</b>, running a $10–12M GMV distributor network and getting 150+ sales reps to 90% digital adoption. Night job: Master’s in AI & Business Intelligence (ENAE). Spanish native, English fluent, GMT-4.</p>
+      <div class="stats">
+        <div class="stat"><b>44K</b><span>users in &lt; 6 months</span></div>
+        <div class="stat"><b>63K</b><span>views on a $50 ad</span></div>
+        <div class="stat"><b>49</b><span>merged PRs · +44K LOC</span></div>
+        <div class="stat"><b>397K</b><span>product events tracked</span></div>
+      </div>
+      <h2>What’s on this desktop</h2>
+      <ul class="links">
+        <li>📣 <button data-open="campaigns">campaigns/</button> <span>— ads, reels & weird ideas, with results</span></li>
+        <li>🔀 <button data-open="prs">shipped.log</button> <span>— every PR I merged into Muuvin</span></li>
+        <li>📈 <button data-open="insights">insights.dash</button> <span>— the numbers, PostHog-style</span></li>
+        <li>🍺 <button data-open="bees">bees.xlsx</button> <span>— enterprise / channel work at AB InBev</span></li>
+        <li>🧰 <button data-open="stack">stack.yml</button> <span>— how I observe, build & automate</span></li>
+        <li>❤️ <button data-open="why">why-posthog.txt</button> <span>— the cover letter, sort of</span></li>
+      </ul>
+      <hr>
+      <div class="row">
+        <a class="btn3d" href="mailto:luimiamezquita@gmail.com">✉️ luimiamezquita@gmail.com</a>
+        <a class="btn3d ghost" href="https://www.linkedin.com/in/luimiamezquita/" target="_blank" rel="noopener">LinkedIn ↗</a>
+        <a class="btn3d ghost" href="https://muuvin.site" target="_blank" rel="noopener">muuvin.site ↗</a>
+      </div>
+      <p class="muted" style="margin-top:16px;font-size:13px">Tip: double-click icons, drag windows around, and check the Trash.</p>
+    </div>
+  </section>
+
+  <!-- ===== CAMPAIGNS ===== -->
+  <section class="win" id="campaigns" data-title="campaigns/" data-x="230" data-y="60" data-w="760">
+    <div class="content">
+      <div class="kicker">Muuvin · Apr–Sep 2026</div>
+      <h1 style="font-size:28px">Campaigns I made <span class="muted" style="font-weight:600">(and actually ran)</span></h1>
+      <p class="muted">No agency, no growth team: strategy, copy, briefs, edits and media buying. Click a card for details.</p>
+      <div class="grid">
+        <button class="card" data-campaign="carousel"><div class="thumb" style="background-image:url(assets/ig-ad.jpg)"><span class="chip">63K views · $50</span></div>
+          <div class="body"><h3>“As easy as saying it”</h3><p>IG awareness carousel. Our anchor ad.</p></div></button>
+        <button class="card" data-campaign="muu"><div class="thumb" style="background-image:url(assets/muu-3d.jpg);background-position:center 30%"><span class="chip">mascot · onboarding</span></div>
+          <div class="body"><h3>Meet Muu</h3><p>A 3D cow that teaches the product.</p></div></button>
+        <button class="card" data-campaign="reel"><div class="thumb" style="background-image:url(assets/reel.jpg);background-position:center 20%"><span class="chip">8.4K organic users</span></div>
+          <div class="body"><h3>Founder reels</h3><p>Face-to-camera AI search demos.</p></div></button>
+        <button class="card" data-campaign="demos"><div class="thumb" style="background-image:url(assets/ad1.jpg)"><span class="chip">4-part series</span></div>
+          <div class="body"><h3>Feature demo series</h3><p>One differentiator per video.</p></div></button>
+        <button class="card" data-campaign="script"><div class="thumb script-thumb">“No se puede sufrir tanto”</div>
+          <div class="body"><h3>I owe you $100</h3><p>A reel script built on a bet.</p></div></button>
+        <button class="card" data-campaign="offline"><div class="thumb offline-thumb">🎟️🍺📺</div>
+          <div class="body"><h3>Offline @ AB InBev</h3><p>Events, POS screens, contests.</p></div></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CAMPAIGN VIEWER ===== -->
+  <section class="win" id="viewer" data-title="viewer" data-x="330" data-y="40" data-w="680">
+    <div class="content" id="viewerBody"></div>
+  </section>
+
+  <!-- ===== INSIGHTS ===== -->
+  <section class="win" id="insights" data-title="insights.dash" data-x="300" data-y="30" data-w="800">
+    <div class="content" style="background:#F6F6F1">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px">
+        <div><div class="kicker">Dashboard</div><h1 style="font-size:26px;margin:0">Muuvin growth · Apr → Sep 2026</h1></div>
+        <span class="tag t-product">Sources: GA4 · Clarity · prod DB</span>
+      </div>
+      <div class="dash">
+        <div class="tile w3"><div class="lbl">Total users <i>trend</i></div><div class="big" data-count="44000">0</div><div class="sub">from zero, in under six months</div></div>
+        <div class="tile w3"><div class="lbl">Active listings <i>number</i></div><div class="big" data-count="3400" data-suffix="+">0</div><div class="sub">366 posted directly by brokers I recruited</div></div>
+        <div class="tile w6"><div class="lbl">Users by acquisition channel <i>bar</i></div>
+          <div class="bars">
+            <div class="bar"><span>Instagram · paid</span><div class="track"><div class="fill" data-w="100" style="background:var(--orange)"></div></div><b>24.0K</b></div>
+            <div class="bar"><span>Direct + organic search</span><div class="track"><div class="fill" data-w="48" style="background:var(--blue)"></div></div><b>~11.6K</b></div>
+            <div class="bar"><span>Instagram · organic</span><div class="track"><div class="fill" data-w="35" style="background:var(--purple)"></div></div><b>8.4K</b></div>
+          </div>
+        </div>
+        <div class="tile"><div class="lbl">Product events <i>number</i></div><div class="big" data-count="397" data-suffix="K">0</div><div class="sub">first-party tracking I built</div></div>
+        <div class="tile"><div class="lbl">Listing bounce rate <i>number</i></div><div class="big">6–9%</div><div class="sub">on property pages</div></div>
+        <div class="tile"><div class="lbl">Best awareness CPM <i>formula</i></div><div class="big">$0.79</div><div class="sub">63K IG views on a $50 budget</div></div>
+        <div class="tile w6"><div class="lbl">Lead-capture stack I shipped, in funnel order <i>funnel</i></div>
+          <div class="row" style="margin-top:12px;gap:8px">
+            <span class="tag t-tracking">① visitor id</span>→
+            <span class="tag t-tracking">② progressive profiling</span>→
+            <span class="tag t-growth">③ result-aware capture</span>→
+            <span class="tag t-growth">④ exit-intent</span>→
+            <span class="tag t-growth">⑤ inactivity capture</span>→
+            <span class="tag t-ai">⑥ 410 “rescue” page w/ LLM search</span>→
+            <span class="tag t-data">⑦ Demand Radar (B2B product)</span>
+          </div>
+          <p class="sub" style="margin-top:10px">Every step instrumented in GA4 (<span class="mono">generate_lead</span>), Meta Pixel + Conversions API, and Microsoft Clarity, and tuned with week-1 data (PR #352).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PRs ===== -->
+  <section class="win" id="prs" data-title="shipped.log" data-x="260" data-y="50" data-w="780">
+    <div class="content">
+      <div class="kicker">git log --author=Luimi</div>
+      <h1 style="font-size:28px">I don’t just brief engineers. <span class="hl">I merge code.</span></h1>
+      <div class="stats" style="margin-top:10px">
+        <div class="stat"><b>52</b><span>PRs authored</span></div>
+        <div class="stat"><b>49</b><span>merged to prod</span></div>
+        <div class="stat"><b style="color:var(--green)">+44,361</b><span>lines added</span></div>
+        <div class="stat"><b>160</b><span>commits</span></div>
+      </div>
+      <p class="muted" style="font-size:13.5px">Muuvin’s repo is private, so here’s the log (titles translated from Spanish). Happy to screen-share any of these.</p>
+      <div class="filters" id="filters"></div>
+      <ul class="prs" id="prlist"></ul>
+    </div>
+  </section>
+
+  <!-- ===== BEES ===== -->
+  <section class="win" id="bees" data-title="bees.xlsx" data-x="200" data-y="80" data-w="700">
+    <div class="content">
+      <div class="kicker">BEES · AB InBev · Dominican Republic · 2022 → now</div>
+      <h1 style="font-size:26px">Enterprise & channel work</h1>
+      <p class="muted">The “big company” side: distributor networks, sales forces and digital adoption at scale.</p>
+      <div class="formula"><b>fx</b> =IMPACT(Key Account Manager, 3P Distributors)</div>
+      <table class="sheet">
+        <thead><tr><th></th><th>A · Metric</th><th>B · Before</th><th>C · After</th></tr></thead>
+        <tbody>
+          <tr><td class="rn">1</td><td>Annual distributor GMV managed</td><td>—</td><td class="up">$10–12M</td></tr>
+          <tr><td class="rn">2</td><td>Digital adoption of transacted sales</td><td>traditional channel</td><td class="up">90%</td></tr>
+          <tr><td class="rn">3</td><td>Sales force led through change</td><td>—</td><td class="up">150+ BDRs · 21K users</td></tr>
+          <tr><td class="rn">4</td><td>Traditional-channel portfolio (merger RTM)</td><td>20,000 clients</td><td class="up">35,000 clients</td></tr>
+          <tr><td class="rn">5</td><td>Effective point-of-sale visits</td><td>43pp</td><td class="up">89.5pp (+108%)</td></tr>
+          <tr><td class="rn">6</td><td>Customer issue resolution time</td><td>90+ hours</td><td class="up">24–48 hours</td></tr>
+          <tr><td class="rn">7</td><td>Analytics</td><td colspan="2">SQL in Databricks · customer segmentation models</td></tr>
+          <tr><td class="rn">8</td><td>ExpoMarketing PUCMM sponsorships (chair)</td><td>prior record</td><td class="up">RD$3.4M · all-time high in 20 years</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===== STACK ===== -->
+  <section class="win" id="stack" data-title="stack.yml" data-x="380" data-y="70" data-w="580">
+    <div class="content"><div class="term">
+<span class="c"># how I observe, build and automate</span>
+<span class="k">observe:</span>
+  - <span class="s">microsoft_clarity</span>   <span class="c"># session replay + heatmaps, debug UX drop-offs</span>
+  - <span class="s">google_analytics_4</span>  <span class="c"># funnels, generate_lead, channel attribution</span>
+  - <span class="s">vercel</span>              <span class="c"># deploys, logs, catching prod errors</span>
+  - <span class="s">meta_pixel + capi</span>   <span class="c"># server-side conversions for ad optimisation</span>
+<span class="k">build:</span>
+  languages: [<span class="v">python</span>, <span class="v">javascript</span>, <span class="v">html/css</span>, <span class="v">sql</span>]
+  infra:     [<span class="v">docker</span>, <span class="v">github_actions</span>, <span class="v">cron scrapers</span>]
+  owned:     [<span class="s">property ingestion pipeline</span>, <span class="s">front end</span>, <span class="s">tracking</span>]
+<span class="k">ai:</span>
+  - <span class="s">claude multi-agent marketing stack</span> <span class="c"># research, copy, creative</span>
+  - <span class="s">llm natural-language property search</span> <span class="c"># MiniMax in prod</span>
+  - <span class="s">discord agents</span> <span class="c"># daily bug hunter: prod logs → issues</span>
+<span class="k">data:</span> [<span class="v">databricks</span>, <span class="v">segmentation</span>, <span class="v">cohorts</span>, <span class="v">retention</span>]
+
+<span class="c"># things I'd happily replace with one tool 👀</span>
+<span class="o">clarity + ga4 + vercel logs + pixel</span> → <span class="k">posthog</span>
+</div></div>
+  </section>
+
+  <!-- ===== WHY ===== -->
+  <section class="win" id="why" data-title="why-posthog.txt" data-x="420" data-y="40" data-w="560">
+    <div class="content"><div class="txt">Hi PostHog 👋
+
+I built this desktop as a nod to posthog.com, because
+the best way to show I get your taste is to copy it.
+
+What pulled me in:
+
+→ "Ads developers actually like." I've spent the last
+  year making ads people stop for, on tiny budgets,
+  and I'd love to do it with a real one.
+
+→ PMs do discovery, engineers do delivery. That's how
+  I ran Muuvin: data, user calls, pricing. Then I'd
+  ship the fix myself if nobody else could.
+
+→ Small teams, written-first, public handbook. I work
+  best with lots of ownership and few meetings.
+
+→ My own stack (Clarity + GA4 + Vercel + Pixel) is four
+  tools doing what you do in one. I've felt the pain.
+
+I'm applying for:
+  [x] Growth Marketer
+  [x] Product Manager, Observability
+  [x] Technical Customer Success Manager, Americas
+
+— Luimi · Santo Domingo, GMT-4
+  luimiamezquita@gmail.com</div></div>
+  </section>
+
+  <!-- ===== TRASH ===== -->
+  <section class="win" id="trash" data-title="Trash" data-x="460" data-y="120" data-w="560">
+    <div class="content">
+      <h1 style="font-size:24px">🗑️ Things I won’t do</h1>
+      <p class="muted">Taken straight from your “what you won’t be doing” lists. Already deleted.</p>
+      <div class="files">
+        <div class="file"><div class="ic">📄</div><b>whitepaper_FINAL_v7.pdf</b><span>gated, boring</span></div>
+        <div class="file"><div class="ic">📕</div><b>gated-ebook-download.pdf</b><span>enter your work email to…</span></div>
+        <div class="file"><div class="ic">📊</div><b>subject-line-test_+0.1%.xlsx</b><span>3 months of A/B for this</span></div>
+        <div class="file"><div class="ic">🕶️</div><b>blackhat-growth-hacks.txt</b><span>devs remember</span></div>
+        <div class="file"><div class="ic">🗂️</div><b>backlog-grooming.jira</b><span>always sounded gross</span></div>
+        <div class="file"><div class="ic">📝</div><b>PRD_v12_approved.docx</b><span>ship it instead</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= TASKBAR ================= -->
+<footer class="taskbar">
+  <button class="btn3d yellow" data-open="readme" style="padding:4px 10px;font-size:13px">⌂ Start</button>
+  <div class="chips" id="chips"></div>
+  <span class="hint">Luimi OS v1.0 · made in the DR 🇩🇴</span>
+</footer>
+
+<!-- ================= MUU ================= -->
+<div class="muu">
+  <div class="bubble" id="bubble"><b>muu.exe</b><span id="bubbleText">Hola! I’m Muu, Muuvin’s mascot. Click me for tips.</span></div>
+  <img src="assets/vaquita.png" alt="Muu" id="muu">
+</div>
+
+<script>
+/* ---------------- data ---------------- */
+const PRS = [
+ [355,'Demand Radar: standardized “Muuvin AI” summary, consistent cards, budget validation','product',2204,457],
+ [352,'Passive capture & 410 rescue: tuned with week-1 GA4 data','tracking',192,63],
+ [349,'WhatsApp bot: recurring broker flow (Founding Partner & Demand Radar)','growth',4843,29],
+ [333,'Leak recovery: 410 “rescue” page with LLM search, contextual ES/EN capture, GA4 generate_lead','growth',1635,154],
+ [332,'Inactivity-based passive capture + Microsoft Clarity (phase 2)','tracking',1778,1],
+ [331,'Demand Radar redesign: DR/MX dedup, inventory matching, Excel consistency','product',1660,491],
+ [314,'Demand Radar access from GitHub Actions','ops',133,0],
+ [313,'Unified login, signup & recovery with Muuvin branding','frontend',351,2177],
+ [312,'Pricing page refresh with Dominican peso amounts','frontend',165,553],
+ [311,'Animated publishing mascots, fixed social links','frontend',85,41],
+ [309,'Separate scraped-listing metrics from organic boost comparisons','data',81,7],
+ [305,'Ops: query real boost adoption & results','data',280,0],
+ [283,'Ask for name after phone + internal power-user ranking','growth',951,41],
+ [271,'Switch production search to MiniMax M3.1 Flash','ai',81,17],
+ [270,'One-off cleanup of imported listings older than 3 months','ingestion',186,0],
+ [269,'WhatsApp: identify Muuvin & link the property in every inquiry','growth',25,3],
+ [232,'Meta Pixel: track broker signups (CompleteRegistration)','tracking',76,2],
+ [231,'Send leads through the Meta Conversions API','tracking',344,0],
+ [230,'Install Meta Pixel (PageView, Search, Lead)','tracking',119,1],
+ [178,'Discord agents for growth, UX & bug hunting','ai',1462,16],
+ [128,'ops.yml: restore lost ;; from merge, validate heredocs with bash -n','ops',82,0],
+ [125,'REMAX photos were downloading from a 404 URL','ingestion',183,3],
+ [118,'Mobile: one-tap WhatsApp, compact bar, favorites without alert','frontend',73,32],
+ [109,'Mobile: thumb-friendly contact, search & results','frontend',160,29],
+ [108,'Daily bug hunter: prod logs + test suite + review → GitHub issues','ai',462,0],
+ [105,'Lead funnel: breakdown by step & device','data',134,1],
+ [104,'Single portal importer + supervised SuperCasas cleanup','ingestion',217,3959],
+ [102,'Scrapers: nightly run, SuperCasas + REMAX, dedup against catalog','ingestion',2389,24],
+ [89,'Demand Radar: exact dates for daily tracking + view redesign','product',402,161],
+ [72,'Version stamp on static assets, single-line location','frontend',819,13],
+ [71,'Edit-property runs on the same wizard as publish','frontend',1855,4132],
+ [69,'Fix: import log lived where deploys wipe it','ingestion',32,11],
+ [68,'Add “Room” as a property type','product',128,25],
+ [67,'Fix: run import detached, it doesn’t fit in 15 minutes','ingestion',59,21],
+ [66,'Ops: actions to import scraped inventory in production','ingestion',38,0],
+ [65,'Property scraper with quality control & freshness filter','ingestion',4942,0],
+ [38,'Fix redirect after deleting a property','frontend',52,12],
+ [37,'Publishing wizard polish + AI-generated listings','ai',1981,960],
+ [36,'Post-publish Boost: v2 screen + durable backend','product',4724,373],
+ [35,'Prefill title & description with MiniMax','ai',1021,34],
+ [34,'Don’t lose photos when the server rejects the form','frontend',74,19],
+ [33,'Fix sector in preview, unify map style','frontend',87,27],
+ [32,'Redesigned publish-property flow + boost screen','frontend',4944,4151],
+ [29,'Progressive profiling: buyer timeline per visitor','tracking',173,65],
+ [28,'Soften lead capture: first search doesn’t open the modal','growth',12,6],
+ [26,'Demand Radar v2: channel attribution + trends + L2M range','data',146,21],
+ [5,'Tier 1: smart lead capture (result-aware + exit-intent)','growth',374,5],
+ [3,'Tier 0: visitor id for demand tracking','tracking',189,0],
+ [1,'Premium leads: My Leads + Demand Radar','product',1757,4]
+];
+
+const CAMPAIGNS = {
+ carousel:{title:'“As easy as saying it” · IG carousel',html:`
+  <div class="kicker">Paid social · awareness</div><h1 style="font-size:26px">63,000+ views on a $50 budget</h1>
+  <div class="viewer-media"><img src="assets/ig-ad.jpg" alt="Muuvin Instagram carousel ad" style="max-height:420px">
+   <div style="flex:1;min-width:220px">
+    <div class="quote"><div class="es">“¿Y si encontrar el apartamento de tus sueños fuera tan fácil como decirlo?”</div><div class="en">“What if finding your dream apartment were as easy as saying it?”</div></div>
+    <p>The hook <i>is</i> the product: Muuvin’s AI search lets you describe a home instead of fiddling with filters. Body copy goes after the pain: <i>endless tabs, frustrating filters, lists that don’t connect.</i></p>
+    <div class="stats"><div class="stat"><b>63K+</b><span>IG views</span></div><div class="stat"><b>$50</b><span>spend</span></div><div class="stat"><b>~$0.79</b><span>CPM</span></div></div>
+    <p class="muted">What I did next: made it our anchor awareness format and committed to at least one new asset like it every month.</p>
+   </div></div>`},
+ muu:{title:'Meet Muu · mascot-led onboarding',html:`
+  <div class="kicker">Brand · consideration</div><h1 style="font-size:26px">A cow that teaches the product</h1>
+  <div class="viewer-media"><img src="assets/muu-3d.jpg" alt="Muu 3D mascot" style="max-height:400px">
+   <div style="flex:1;min-width:220px">
+    <div class="quote"><div class="es">“¡Hola! Soy Muuvin, tu amiguita para encontrar tu hogar.”</div><div class="en">“Hi! I’m Muuvin, your little friend for finding a home.”</div></div>
+    <p>Problem: people landed on our profile from ads and didn’t know what to do next. So I turned the mascot into the onboarding: each carousel walks through one of our four differentiators.</p>
+    <div class="row"><span class="tag t-growth">Search by location</span><span class="tag t-ai">AI search</span><span class="tag t-data">Zone data</span><span class="tag t-product">Integrated CRM</span></div>
+    <p class="muted" style="margin-top:12px">The 2D Muu (top-left of this site) is our brand mascot. The 3D version is for social.</p>
+   </div></div>`},
+ reel:{title:'Founder reels · AI search demos',html:`
+  <div class="kicker">Organic social</div><h1 style="font-size:26px">Reels drove our strongest organic growth</h1>
+  <div class="viewer-media"><img src="assets/reel.jpg" alt="Founder reel screenshot" style="max-height:420px">
+   <div style="flex:1;min-width:220px">
+    <p>Face-to-camera, phone-shot, product overlaid on screen: <i>“…por esa descripción que le diste”</i> (“…from that description you gave it”). No studio, just the product doing something surprising.</p>
+    <div class="stats"><div class="stat"><b>8.4K</b><span>users from IG organic</span></div><div class="stat"><b>2+/mo</b><span>reels, boost the winner</span></div></div>
+    <p>The system: ship at least two reels a month, then put paid budget behind whichever gets the most organic engagement. Let the audience pick the ad.</p>
+   </div></div>`},
+ demos:{title:'Feature demo series · 4 videos',html:`
+  <div class="kicker">Paid + organic · consideration</div><h1 style="font-size:26px">One differentiator per video</h1>
+  <p>Screen-recorded walkthroughs with real Santo Domingo inventory, cut for 9:16 and 16:9. Each one ends with the same CTA: <b>“Descubre cientos de oportunidades en Muuvin.site.”</b></p>
+  <div class="gallery">
+   <figure><img src="assets/ad1.jpg" alt=""><figcaption>01 · search by location (Piantini)</figcaption></figure>
+   <figure><img src="assets/ad2.jpg" alt=""><figcaption>02 · AI natural-language search</figcaption></figure>
+   <figure><img src="assets/ad3.jpg" alt=""><figcaption>03 · detailed view & zone data</figcaption></figure>
+   <figure><img src="assets/ad4.jpg" alt=""><figcaption>04 · integrated CRM for sellers</figcaption></figure>
+  </div>`},
+ script:{title:'“No se puede sufrir tanto” · reel script',html:`
+  <div class="kicker">Creative · the weirder the better</div><h1 style="font-size:26px">“I bet you $100 this happened to you”</h1>
+  <p>Shot on the street in front of a wall of “SE VENDE / SE ALQUILA” signs. A hook built on a bet, a story everyone in the DR has lived, and a CTA that turns the bet into comments.</p>
+  <div class="beats">
+   <div class="beat"><div class="k">Hook</div><p>“If you’ve ever moved, I bet you $100 this happened to you or someone you know.”</p></div>
+   <div class="beat"><div class="k">Story</div><p>“You spend days, weeks, months searching. You call and nobody answers, or when they do it’s already gone.”</p></div>
+   <div class="beat"><div class="k">Resolution</div><p>“Stop suffering, folks. On Muuvin you find hundreds of homes in seconds.”</p></div>
+   <div class="beat"><div class="k">CTA</div><p>“Comment if it happened to you… or if I owe you $100.”</p></div>
+  </div>
+  <p class="muted">Script #2, “Oh, but so-and-so uses Muuvin”: a split-screen of two people trying to move, one calling 20 agents across 5 sites, one who just used Muuvin.</p>`},
+ offline:{title:'Offline · AB InBev / Cervecería Nacional',html:`
+  <div class="kicker">Offline · events · retail</div><h1 style="font-size:26px">Not only digital</h1>
+  <p>Before Muuvin I ran trade marketing for the biggest brewer in the Dominican Republic, where the channel is corner stores (colmados), not screens.</p>
+  <div class="beats">
+   <div class="beat"><div class="k">Events</div><p>Digital coupons at micro-events to pull traditional-channel customers onto the BEES app.</p></div>
+   <div class="beat"><div class="k">Retail</div><p>Smart screens at the point of sale.</p></div>
+   <div class="beat"><div class="k">Contest</div><p>Customer campaign contest awarding 400,000 BEES points to winners.</p></div>
+   <div class="beat"><div class="k">Sponsorship</div><p>Raised RD$3.4M for ExpoMarketing PUCMM, the most sponsors in its 20-year history.</p></div>
+  </div>`}
+};
+
+const TIPS = [
+ 'Double-click any icon on the left to open it. On a phone, one tap is enough.',
+ 'Drag windows by their title bar. Double-click the title bar to maximize.',
+ 'shipped.log has every PR Luimi merged. Try the filters.',
+ 'The Trash is the most PostHog thing on this desktop. Go look.',
+ 'Press Esc to close the window on top.',
+ 'Fun fact: “muu” is how cows moo in Spanish. Hence Muuvin. 🐄'
+];
+
+/* ---------------- window manager ---------------- */
+let z = 10;
+const isMobile = () => matchMedia('(max-width:820px)').matches;
+const wins = [...document.querySelectorAll('.win')];
+wins.forEach(w => {
+  const tb = document.createElement('div');
+  tb.className = 'titlebar';
+  tb.innerHTML = `<span class="t">${w.dataset.title}</span>
+   <button class="wb" data-act="max" aria-label="Maximize"><svg viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+   <button class="wb x" data-act="close" aria-label="Close"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6"/></svg></button>`;
+  w.prepend(tb);
+  w.style.width = w.dataset.w + 'px';
+  w.addEventListener('pointerdown', () => focusWin(w));
+  tb.querySelector('[data-act=close]').onclick = e => { e.stopPropagation(); closeWin(w); };
+  tb.querySelector('[data-act=max]').onclick = e => { e.stopPropagation(); w.classList.toggle('max'); };
+  tb.addEventListener('dblclick', () => w.classList.toggle('max'));
+  drag(w, tb);
+});
+
+function place(w){
+  if (w.dataset.placed) return;
+  const vw = innerWidth, vh = innerHeight - 84;
+  let x = +w.dataset.x, y = +w.dataset.y, ww = Math.min(+w.dataset.w, vw - 20);
+  w.style.width = ww + 'px';
+  if (x + ww > vw - 10) x = Math.max(10, vw - ww - 10);
+  if (y > vh - 200) y = 20;
+  w.style.left = x + 'px'; w.style.top = y + 'px';
+  w.dataset.placed = 1;
+}
+function openWin(id){
+  const w = document.getElementById(id); if (!w) return;
+  place(w);
+  w.classList.add('open'); focusWin(w); renderChips();
+  if (id === 'insights') animateInsights();
+  if (isMobile()) w.scrollIntoView({behavior:'smooth', block:'start'});
+}
+function closeWin(w){ w.classList.remove('open','max','focused'); renderChips(); const top = topWin(); if (top) focusWin(top); }
+function focusWin(w){ wins.forEach(x => x.classList.remove('focused')); w.classList.add('focused'); w.style.zIndex = ++z; renderChips(); }
+function topWin(){ return wins.filter(w => w.classList.contains('open')).sort((a,b) => b.style.zIndex - a.style.zIndex)[0]; }
+function drag(w, handle){
+  let sx, sy, ox, oy, on = false;
+  handle.addEventListener('pointerdown', e => {
+    if (e.target.closest('.wb') || isMobile() || w.classList.contains('max')) return;
+    on = true; sx = e.clientX; sy = e.clientY; ox = w.offsetLeft; oy = w.offsetTop; handle.setPointerCapture(e.pointerId);
+  });
+  handle.addEventListener('pointermove', e => {
+    if (!on) return;
+    const nx = Math.min(Math.max(ox + e.clientX - sx, -w.offsetWidth + 80), innerWidth - 80);
+    const ny = Math.min(Math.max(oy + e.clientY - sy, 0), innerHeight - 130);
+    w.style.left = nx + 'px'; w.style.top = ny + 'px';
+  });
+  handle.addEventListener('pointerup', () => on = false);
+}
+function renderChips(){
+  const c = document.getElementById('chips'); c.innerHTML = '';
+  const top = topWin();
+  wins.filter(w => w.classList.contains('open')).forEach(w => {
+    const b = document.createElement('button');
+    b.className = 'chipbtn' + (w === top ? ' active' : '');
+    b.textContent = w.querySelector('.t').textContent;
+    b.onclick = () => focusWin(w);
+    c.appendChild(b);
+  });
+}
+
+/* icons: double-click on desktop, single tap on touch/mobile */
+document.querySelectorAll('.icon').forEach(ic => {
+  const go = () => ic.dataset.href ? window.open(ic.dataset.href, '_blank', 'noopener') : openWin(ic.dataset.open);
+  ic.addEventListener('click', e => {
+    document.querySelectorAll('.icon').forEach(i => i.classList.remove('sel')); ic.classList.add('sel');
+    if (isMobile() || e.pointerType === 'touch') go();
+  });
+  ic.addEventListener('dblclick', go);
+  ic.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+});
+/* any other [data-open] = single click */
+document.querySelectorAll('[data-open]:not(.icon)').forEach(el => el.addEventListener('click', () => { openWin(el.dataset.open); closeMenus(); }));
+
+/* menus */
+function closeMenus(){ document.querySelectorAll('.menu').forEach(m => m.classList.remove('open')); }
+document.querySelectorAll('[data-menu]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const m = b.parentElement; const o = m.classList.contains('open'); closeMenus(); if (!o) m.classList.add('open'); }));
+document.addEventListener('click', e => { if (!e.target.closest('.menu')) closeMenus(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { const t = topWin(); if (t) closeWin(t); } });
+
+/* campaigns viewer */
+document.querySelectorAll('[data-campaign]').forEach(card => card.addEventListener('click', () => {
+  const c = CAMPAIGNS[card.dataset.campaign], v = document.getElementById('viewer');
+  document.getElementById('viewerBody').innerHTML = c.html;
+  v.querySelector('.t').innerHTML = `${c.title}`;
+  v.querySelector('.content').scrollTop = 0;
+  openWin('viewer');
+}));
+
+/* PR list */
+const tags = ['all', ...new Set(PRS.map(p => p[2]))];
+const fEl = document.getElementById('filters'), lEl = document.getElementById('prlist');
+const mergedIcon = '<svg class="merged" viewBox="0 0 16 16" fill="currentColor"><path d="M5.45 5.154A4.25 4.25 0 0 0 9.25 7.5h1.378a2.251 2.251 0 1 1 0 1.5H9.25A5.734 5.734 0 0 1 5 7.123v3.505a2.25 2.25 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.95-.218ZM4.25 13.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm8.5-4.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM5 3.25a.75.75 0 1 0 0 .005V3.25Z"/></svg>';
+function renderPRs(t){
+  fEl.innerHTML = tags.map(x => `<button class="${x===t?'on':''}" data-t="${x}">${x}${x==='all'?'':' · '+PRS.filter(p=>p[2]===x).length}</button>`).join('');
+  fEl.querySelectorAll('button').forEach(b => b.onclick = () => renderPRs(b.dataset.t));
+  lEl.innerHTML = PRS.filter(p => t==='all' || p[2]===t).map(p => `<li><span class="n">${mergedIcon} #${p[0]}</span><span>${p[1]}</span><span class="tag t-${p[2]}">${p[2]}</span><span class="loc"><span class="a">+${p[3].toLocaleString()}</span> <span class="d">−${p[4].toLocaleString()}</span></span></li>`).join('');
+}
+renderPRs('all');
+
+/* insights animation */
+let animated = false;
+function animateInsights(){
+  if (animated) return; animated = true;
+  setTimeout(() => document.querySelectorAll('.fill').forEach(f => f.style.width = f.dataset.w + '%'), 120);
+  document.querySelectorAll('[data-count]').forEach(el => {
+    const end = +el.dataset.count, suf = el.dataset.suffix || '', t0 = performance.now();
+    const step = now => { const k = Math.min(1, (now - t0) / 1100), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(end * e).toLocaleString() + suf; if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}
+
+/* clock (Santo Domingo, GMT-4) */
+function tick(){ document.getElementById('clock').textContent = new Date().toLocaleTimeString('en-US',{timeZone:'America/Santo_Domingo',hour:'2-digit',minute:'2-digit'}); }
+tick(); setInterval(tick, 20000);
+
+/* Muu tips */
+let tip = 0;
+const bubble = document.getElementById('bubble'), bt = document.getElementById('bubbleText');
+document.getElementById('muu').addEventListener('click', () => { bubble.classList.remove('hide'); bt.textContent = TIPS[tip++ % TIPS.length]; });
+setTimeout(() => bubble.classList.add('hide'), 9000);
+
+/* boot */
+if (isMobile()) { ['readme','campaigns','prs','insights'].forEach(openWin); window.scrollTo(0,0); }
+else { openWin('insights'); openWin('readme'); }
+</script>
+</body>
+</html>
